@@ -11,7 +11,7 @@ app.use(express.json());
 app.use(cors());
 
 
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env}@cluster0.vyznij5.mongodb.net/?appName=Cluster0`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.vyznij5.mongodb.net/?appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -33,10 +33,20 @@ async function run() {
 
         // parcel api
         app.get('/parcels', async (req, res) => {
+            const query = {}
+            const {email} = req.query;
+            // /parcels?email=''&
+            if(email){
+                query.senderEmail = email;
+            }
 
+
+            const cursor = parcelsCollection.find(query);
+            const result = await cursor.toArray();
+            res.send(result);
         })
 
-        app.post('/parcels', async(req, res) =>{
+        app.post('/parcels', async (req, res) => {
             const parcel = req.body;
             const result = await parcelsCollection.insertOne(parcel);
             res.send(result)
